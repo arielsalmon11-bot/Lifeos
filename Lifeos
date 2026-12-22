@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeOS — היומיום שלי</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: rgba(20, 27, 45, 0.85);
+      --panel-2: rgba(30, 41, 68, 0.7);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f6fc;
+      --muted: #9aa7c2;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 15, 25, 0.82);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.2px; }
+    .brand span { color: var(--accent-2); }
+    .top-actions { display: flex; gap: 8px; }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
+    button:hover { border-color: rgba(255,255,255,0.28); }
+    button.primary { background: linear-gradient(135deg, var(--accent), #4f46e5); border: none; }
+    button.ghost { background: transparent; }
+    button.danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.4); color: #fecaca; }
+    main { max-width: 980px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.82rem;
+      background: rgba(99,102,241,0.18); border: 1px solid rgba(99,102,241,0.35);
+    }
+    .list { display: grid; gap: 8px; margin-top: 10px; }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .done { text-decoration: line-through; opacity: 0.6; }
+    .progress { height: 9px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 6px; }
+    .progress > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+    .cal-day {
+      min-height: 58px; padding: 6px; border-radius: 10px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.84rem; text-align: right;
+    }
+    .cal-day.selected { border-color: var(--accent-2); background: rgba(34,211,238,0.12); }
+    .cal-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); margin-top: 4px; }
+    .chat-box { max-height: 360px; overflow-y: auto; display: grid; gap: 10px; margin-bottom: 10px; }
+    .msg { padding: 10px 12px; border-radius: 12px; white-space: pre-wrap; line-height: 1.45; }
+    .msg.user { background: rgba(99,102,241,0.28); margin-left: 24px; }
+    .msg.ai { background: rgba(255,255,255,0.07); margin-right: 24px; }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: rgba(11, 15, 25, 0.94); border-top: 1px solid var(--border);
+      backdrop-filter: blur(14px); padding: 6px;
+    }
+    nav.bottom button {
+      background: transparent; border: none; border-radius: 10px;
+      padding: 8px 4px; font-size: 0.78rem; color: var(--muted);
+    }
+    nav.bottom button.active { color: #fff; background: rgba(99,102,241,0.25); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 460px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Life<span>OS</span></div>
+    <div class="top-actions">
+      <button class="ghost" onclick="openModal('settingsModal')">הגדרות / AI</button>
+      <button class="ghost" onclick="exportBackup()">גיבוי</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-home" class="tab">
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <h1 id="greeting">שלום!</h1>
+            <div class="muted" id="todayDate"></div>
+          </div>
+          <div class="pill" id="weatherBadge">טוען מזג אוויר...</div>
+        </div>
+        <div class="row" style="margin-top: 12px;">
+          <input id="cityInput" placeholder="עיר (למשל: Rosh Haayin)" style="max-width: 210px;" />
+          <button onclick="fetchWeatherByCity()">עדכן עיר</button>
+          <button class="ghost" onclick="fetchWeatherByGeo()">המיקום שלי</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>השיעורים הבאים להיום</h3>
+          <div id="homeSchedule" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>מטרות יומיות</h3>
+          <div id="homeGoals" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCHEDULE -->
+    <section id="tab-schedule" class="tab hidden">
+      <div class="card">
+        <h2>מערכת שעות שבועית</h2>
+        <div class="row">
+          <select id="schDay">
+            <option>א'</option><option>ב'</option><option>ג'</option>
+            <option>ד'</option><option>ה'</option><option>ו'</option>
+          </select>
+          <input id="schTime" placeholder="שעה (08:15)" style="width: 110px;" />
+          <input id="schSubject" placeholder="מקצוע / שיעור" style="flex:1; min-width: 140px;" />
+          <button class="primary" onclick="addSchedule()">הוסף</button>
+        </div>
+        <div id="scheduleList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GOALS -->
+    <section id="tab-goals" class="tab hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>מטרות יומיות</h2>
+          <div class="row">
+            <input id="dailyGoalInput" placeholder="מטרה להיום..." style="flex:1;" />
+            <button class="primary" onclick="addDailyGoal()">הוסף</button>
+          </div>
+          <div id="dailyGoalsList" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h2>מטרות ארוכות טווח</h2>
+          <div class="row">
+            <input id="longGoalTitle" placeholder="יעד (למשל: 5000₪ חיסכון)" style="flex:1;" />
+            <input id="longGoalPct" type="number" min="0" max="100" value="20" style="width: 78px;" />
+            <button class="primary" onclick="addLongGoal()">הוסף</button>
+          </div>
+          <div id="longGoalsList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: JOURNAL -->
+    <section id="tab-journal" class="tab hidden">
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <h2 id="calTitle">יומן</h2>
+          <div class="row">
+            <button onclick="changeMonth(-1)">◀</button>
+            <button onclick="changeMonth(1)">▶</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="row" style="margin-top: 12px;">
+          <input id="eventInput" placeholder="אירוע / מבחן / אימון לתאריך הנבחר..." style="flex:1;" />
+          <button class="primary" onclick="addEvent()">שמור אירוע</button>
+        </div>
+        <div id="dayEvents" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AI -->
+    <section id="tab-ai" class="tab hidden">
+      <div class="card">
+        <h2>עוזר AI אישי</h2>
+        <div class="muted" style="margin-bottom: 10px;">מכיר את המערכת, המטרות והיומן שלך. אם אין מפתח API בהגדרות — ייתן תשובה מקומית חכמה.</div>
+        <div id="chatBox" class="chat-box"></div>
+        <div class="row">
+          <input id="chatInput" placeholder="שאל משהו על היום שלך, תכנון או מטרות..." style="flex:1;" onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="primary" onclick="sendChat()">שלח</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button class="active" data-tab="home" onclick="switchTab('home', this)">בית</button>
+    <button data-tab="schedule" onclick="switchTab('schedule', this)">מערכת</button>
+    <button data-tab="goals" onclick="switchTab('goals', this)">מטרות</button>
+    <button data-tab="journal" onclick="switchTab('journal', this)">יומן</button>
+    <button data-tab="ai" onclick="switchTab('ai', this)">AI</button>
+  </nav>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="card modal">
+      <h3>הגדרות ושחזור</h3>
+      <div class="list">
+        <label class="muted">מפתח Gemini API (אופציונלי לצ'אט חי)</label>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." />
+        <label class="muted">שחזור גיבוי (קובץ JSON)</label>
+        <input type="file" accept="application/json" onchange="importBackup(event)" />
+        <div class="row" style="justify-content: space-between; margin-top: 8px;">
+          <button class="danger" onclick="resetAll()">אפס הכל</button>
+          <div class="row">
+            <button class="ghost" onclick="closeModal('settingsModal')">סגור</button>
+            <button class="primary" onclick="saveSettings()">שמור</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lifeos_v1_data';
+    const DAYS_HE = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
+
+    const defaultState = {
+      city: 'Rosh Haayin',
+      apiKey: '',
+      schedule: [
+        { id: 1, day: "א'", time: '08:15', subject: 'מתמטיקה' },
+        { id: 2, day: "א'", time: '09:05', subject: 'אנגלית' },
+        { id: 3, day: "ב'", time: '08:15', subject: 'היסטוריה' }
+      ],
+      dailyGoals: [
+        { id: 1, text: 'להשלים שיעורי בית', done: false, streak: 2 },
+        { id: 2, text: 'אימון / תנועה 30 דק׳', done: false, streak: 4 }
+      ],
+      longGoals: [
+        { id: 1, title: 'חיסכון למטרה אישית', pct: 35 }
+      ],
+      events: {},
+      chat: [
+        { role: 'ai', text: 'אהלן! אני העוזר האישי שלך ב-LifeOS. אפשר לשאול אותי מה יש לך היום, איך לסדר את המטרות או לבקש תכנון מהיר.' }
+      ]
+    };
+
+    let state = loadState();
+    let calCursor = new Date();
+    let selectedDateKey = toDateKey(new Date());
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function toDateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('nav.bottom button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAll();
+    }
+
+    function openModal(id) {
+      document.getElementById('apiKeyInput').value = state.apiKey || '';
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function saveSettings() {
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      saveState();
+      closeModal('settingsModal');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lifeos-backup-${toDateKey(new Date())}.json`;
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...defaultState, ...JSON.parse(reader.result) };
+          saveState();
+          renderAll();
+          closeModal('settingsModal');
+        } catch { alert('קובץ גיבוי לא תקין'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAll() {
+      if (!confirm('למחוק את כל הנתונים?')) return;
+      state = structuredClone(defaultState);
+      saveState();
+      renderAll();
+      closeModal('settingsModal');
+    }
+
+    async function fetchWeatherByCity() {
+      const city = document.getElementById('cityInput').value.trim() || state.city;
+      state.city = city;
+      saveState();
+      try {
+        const g = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=he`).then(r => r.json());
+        if (!g.results?.length) throw new Error();
+        const { latitude, longitude, name } = g.results[0];
+        await fetchWeatherCoords(latitude, longitude, name);
+      } catch {
+        document.getElementById('weatherBadge').textContent = `${city} • לא זמין`;
+      }
+    }
+
+    function fetchWeatherByGeo() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(async pos => {
+        await fetchWeatherCoords(pos.coords.latitude, pos.coords.longitude, 'המיקום שלי');
+      });
+    }
+
+    async function fetchWeatherCoords(lat, lon, label) {
+      try {
+        const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m`).then(r => r.json
